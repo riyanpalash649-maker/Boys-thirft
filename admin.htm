@@ -1,0 +1,747 @@
+<!-- ============================================================
+     admin.html — Boys Thrift Admin Dashboard
+     ============================================================ -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Boys Thrift — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --primary:#1f6f5c;
+  --primary-dark:#155246;
+  --primary-light:#e8f3ef;
+  --accent:#f2a03d;
+  --danger:#e5484d;
+  --success:#2f9e44;
+  --text:#1c1c1e;
+  --muted:#6b7280;
+  --bg:#f4f5f6;
+  --card:#fff;
+  --border:#e5e7eb;
+  --sidebar:#14211d;
+  --sidebar-hover:#1f312b;
+  --radius:14px;
+  --shadow:0 4px 16px rgba(0,0,0,.08);
+  --sidebar-w:240px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+img{max-width:100%}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit}
+.hidden{display:none !important}
+
+/* ---------- Login Screen ---------- */
+.login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(135deg,var(--sidebar),var(--primary-dark));
+}
+.login-card{
+  background:#fff;border-radius:20px;padding:32px 26px;width:100%;max-width:400px;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+.login-card .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--primary-dark);margin-bottom:6px}
+.login-card .brand i{color:var(--accent)}
+.login-card p.sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:12px;font-weight:600;color:#374151}
+.field input,.field textarea,.field select{
+  border:1.5px solid var(--border);border-radius:11px;padding:11px 13px;font-size:14px;
+  outline:none;transition:border .2s;width:100%;background:#fff;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary)}
+.field textarea{resize:vertical;min-height:90px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 18px;border-radius:11px;font-size:13.5px;font-weight:600;
+  background:var(--primary);color:#fff;transition:.2s;
+}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--primary-light);color:var(--primary-dark)}
+.btn.danger{background:var(--danger)}
+.btn.block{width:100%}
+.btn.sm{padding:7px 12px;font-size:12px;border-radius:9px}
+.btn.icon{padding:8px;width:34px;height:34px;border-radius:9px}
+.auth-error{background:#fee2e2;color:#b91c1c;font-size:12.5px;padding:10px 12px;border-radius:10px;margin-bottom:12px;display:none}
+.auth-error.show{display:block}
+
+/* ---------- App Layout ---------- */
+.app{display:none;min-height:100vh}
+.app.ready{display:block}
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+  background:var(--sidebar);color:#cbd5d1;display:flex;flex-direction:column;
+  z-index:100;transition:transform .3s;
+}
+.sidebar .brand{
+  display:flex;align-items:center;gap:10px;padding:22px 20px;font-weight:700;font-size:17px;color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sidebar .brand i{color:var(--accent)}
+.sidebar nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.side-link{
+  display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:11px;
+  font-size:13.5px;font-weight:500;transition:.15s;color:#cbd5d1;
+}
+.side-link i{width:18px;text-align:center}
+.side-link:hover{background:var(--sidebar-hover);color:#fff}
+.side-link.active{background:var(--primary);color:#fff}
+.sidebar .logout{border-top:1px solid rgba(255,255,255,.08);padding:12px 10px}
+.sidebar .logout .side-link{color:#f87171}
+.sidebar .logout .side-link:hover{background:rgba(239,68,68,.15)}
+
+.main{margin-left:var(--sidebar-w);padding:20px;padding-bottom:80px;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+.topbar h1{font-size:20px;display:flex;align-items:center;gap:10px}
+.menu-toggle{display:none;font-size:19px;width:38px;height:38px;border-radius:10px;background:#fff;box-shadow:var(--shadow);place-items:center}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:none}
+.overlay.show{display:block}
+
+/* ---------- Stat cards ---------- */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat-card{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;
+  display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;
+}
+.stat-card .stat-ico{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:17px;
+  margin-bottom:4px;
+}
+.stat-card .stat-val{font-size:26px;font-weight:700}
+.stat-card .stat-label{font-size:12px;color:var(--muted)}
+
+/* ---------- Panels / Tables ---------- */
+.panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
+.panel-head h2{font-size:15px;display:flex;align-items:center;gap:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+thead th{
+  text-align:left;padding:12px 14px;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--muted);background:#fafafa;border-bottom:1px solid var(--border);white-space:nowrap;
+}
+tbody td{padding:12px 14px;border-bottom:1px solid #f1f2f4;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfb}
+.t-img{width:44px;height:44px;border-radius:9px;object-fit:cover;background:#eee}
+.t-name{font-weight:600}
+.t-muted{color:var(--muted);font-size:12px}
+.t-actions{display:flex;gap:6px}
+.chip{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--primary-light);color:var(--primary-dark);white-space:nowrap}
+
+/* Status */
+.st-Pending{background:#fff4e0;color:#b45309}
+.st-Confirmed{background:#e0f2fe;color:#0369a1}
+.st-Preparing{background:#ede9fe;color:#6d28d9}
+.st-Shipped{background:#e0e7ff;color:#3730a3}
+.st-Delivered{background:#dcfce7;color:#15803d}
+.st-Cancelled{background:#fee2e2;color:#b91c1c}
+select.status-select{
+  padding:6px 10px;border-radius:9px;border:1px solid var(--border);font-size:12px;
+  font-weight:600;background:#fff;outline:none;cursor:pointer;
+}
+
+/* ---------- Empty state ---------- */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty i{font-size:40px;opacity:.35;margin-bottom:10px}
+.empty h3{font-size:14px;color:var(--text);margin-bottom:4px}
+.empty p{font-size:12.5px}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-card{
+  background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:90vh;
+  overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popIn .25s;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-head h2{font-size:16px}
+.modal-close{width:32px;height:32px;border-radius:50%;background:#f3f4f6;display:grid;place-items:center;color:var(--muted);font-size:14px}
+
+/* ---------- Bottom nav mobile ---------- */
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:100;
+  box-shadow:0 -4px 20px rgba(0,0,0,.08);padding:6px 0 max(6px, env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);
+}
+.bottom-nav .bn-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:10px;color:var(--muted);padding:6px;font-weight:500;
+}
+.bottom-nav .bn-item i{font-size:18px}
+.bottom-nav .bn-item.active{color:var(--primary)}
+
+/* ---------- Toast ---------- */
+.toast-wrap{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:8px;max-width:92vw}
+.toast{
+  background:#1c1c1e;color:#fff;font-size:13px;padding:11px 18px;border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;align-items:center;gap:9px;
+  animation:toastIn .3s ease;max-width:92vw;
+}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- Responsive ---------- */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .menu-toggle{display:grid}
+  .bottom-nav{display:flex}
+  .main{padding-bottom:90px}
+}
+@media(min-width:901px){
+  .bottom-nav{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="brand"><i class="fa-solid fa-bag-shopping"></i> Boys Thrift</div>
+    <p class="sub">Admin Dashboard — sign in to continue</p>
+    <div class="auth-error" id="loginError"></div>
+    <form id="loginForm">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="loginEmail" required placeholder="admin@email.com">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPassword" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn block"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app">
+  <div class="overlay" id="overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><i class="fa-solid fa-bag-shopping"></i> Boys Thrift</div>
+    <nav>
+      <a href="#dashboard" class="side-link" data-side="dashboard"><i class="fa-solid fa-gauge-high"></i>Dashboard</a>
+      <a href="#products" class="side-link" data-side="products"><i class="fa-solid fa-box"></i>Products</a>
+      <a href="#orders" class="side-link" data-side="orders"><i class="fa-solid fa-receipt"></i>Orders</a>
+      <a href="#slider" class="side-link" data-side="slider"><i class="fa-solid fa-images"></i>Slider</a>
+      <a href="#messages" class="side-link" data-side="messages"><i class="fa-solid fa-envelope"></i>Messages</a>
+    </nav>
+    <div class="logout">
+      <button class="side-link" id="btnLogout" style="width:100%"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+      <h1 id="pageTitle"><i class="fa-solid fa-gauge-high"></i> Dashboard</h1>
+    </div>
+
+    <!-- Dashboard -->
+    <section id="sec-dashboard" class="section">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-ico" style="background:#e8f3ef;color:#1f6f5c"><i class="fa-solid fa-box"></i></div>
+          <div class="stat-val" id="statProducts">—</div>
+          <div class="stat-label">Total Products</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:#e0f2fe;color:#0369a1"><i class="fa-solid fa-receipt"></i></div>
+          <div class="stat-val" id="statOrders">—</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:#ede9fe;color:#6d28d9"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-val" id="statUsers">—</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:#fff4e0;color:#b45309"><i class="fa-solid fa-envelope"></i></div>
+          <div class="stat-val" id="statMessages">—</div>
+          <div class="stat-label">Total Messages</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2><i class="fa-solid fa-clock-rotate-left"></i> Recent Orders</h2></div>
+        <div class="table-wrap" id="recentOrdersWrap"><div class="empty"><i class="fa-solid fa-receipt"></i><h3>Loading...</h3></div></div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section id="sec-products" class="section hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><i class="fa-solid fa-box"></i> Products</h2>
+          <button class="btn sm" id="btnAddProduct"><i class="fa-solid fa-plus"></i> Add Product</button>
+        </div>
+        <div class="table-wrap" id="productsWrap"></div>
+      </div>
+    </section>
+
+    <!-- Orders -->
+    <section id="sec-orders" class="section hidden">
+      <div class="panel">
+        <div class="panel-head"><h2><i class="fa-solid fa-receipt"></i> All Orders</h2></div>
+        <div class="table-wrap" id="ordersWrap"></div>
+      </div>
+    </section>
+
+    <!-- Slider -->
+    <section id="sec-slider" class="section hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2><i class="fa-solid fa-images"></i> Slider Images</h2>
+          <button class="btn sm" id="btnAddSlider"><i class="fa-solid fa-plus"></i> Add Image</button>
+        </div>
+        <div class="table-wrap" id="sliderWrap"></div>
+      </div>
+    </section>
+
+    <!-- Messages -->
+    <section id="sec-messages" class="section hidden">
+      <div class="panel">
+        <div class="panel-head"><h2><i class="fa-solid fa-envelope"></i> Contact Messages</h2></div>
+        <div class="table-wrap" id="messagesWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom nav mobile -->
+  <nav class="bottom-nav">
+    <a href="#dashboard" class="bn-item" data-side="dashboard"><i class="fa-solid fa-gauge-high"></i>Dashboard</a>
+    <a href="#products" class="bn-item" data-side="products"><i class="fa-solid fa-box"></i>Products</a>
+    <a href="#orders" class="bn-item" data-side="orders"><i class="fa-solid fa-receipt"></i>Orders</a>
+    <a href="#slider" class="bn-item" data-side="slider"><i class="fa-solid fa-images"></i>Slider</a>
+    <a href="#messages" class="bn-item" data-side="messages"><i class="fa-solid fa-envelope"></i>Msgs</a>
+  </nav>
+</div>
+
+<!-- ================= PRODUCT MODAL ================= -->
+<div class="modal" id="productModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="pmTitle">Add Product</h2>
+      <button class="modal-close" data-close="productModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="productForm">
+      <input type="hidden" id="pmId">
+      <div class="field"><label>Name</label><input type="text" id="pmName" required></div>
+      <div class="field"><label>Category</label><input type="text" id="pmCategory" required placeholder="e.g. Shirts"></div>
+      <div class="field"><label>Price (₹)</label><input type="number" id="pmPrice" required min="0" step="1"></div>
+      <div class="field"><label>Description</label><textarea id="pmDescription"></textarea></div>
+      <div class="field"><label>Image URL</label><input type="url" id="pmImage" placeholder="https://..."></div>
+      <button type="submit" class="btn block" id="pmSubmit">Save Product</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= SLIDER MODAL ================= -->
+<div class="modal" id="sliderModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Add Slider Image</h2>
+      <button class="modal-close" data-close="sliderModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="sliderForm">
+      <div class="field"><label>Image URL</label><input type="url" id="smUrl" required placeholder="https://..."></div>
+      <button type="submit" class="btn block">Add Image</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= TOASTS ================= -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from
+  "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import { getDatabase, ref, set, get, push, update, remove, onValue } from
+  "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAbdnt_hecbcRIqwdgu8ztkIQPY20bIIbY",
+  authDomain: "boys-thrift.firebaseapp.com",
+  databaseURL: "https://boys-thrift-default-rtdb.firebaseio.com",
+  projectId: "boys-thrift",
+  storageBucket: "boys-thrift.firebasestorage.app",
+  messagingSenderId: "134524586629",
+  appId: "1:134524586629:web:ba99deab7bd0889de1f7ec"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const money = n => '₹' + Number(n||0).toLocaleString('en-IN');
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = t => t ? new Date(t).toLocaleString() : '—';
+
+let products = [], orders = [], users = {}, messages = {}, slider = [];
+let listeners = [];
+
+function toast(msg, type='', icon=''){
+  const w = $('#toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = (icon?`<i class="fa-solid ${icon}"></i>`:'') + `<span>${esc(msg)}</span>`;
+  w.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s'},2400);
+  setTimeout(()=>el.remove(),2800);
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const errBox = $('#loginError');
+  errBox.classList.remove('show');
+  try{
+    await signInWithEmailAndPassword(auth, $('#loginEmail').value.trim(), $('#loginPassword').value);
+    toast('Logged in', 'success', 'fa-circle-check');
+  }catch(err){
+    errBox.textContent = err.message || 'Login failed';
+    errBox.classList.add('show');
+  }
+});
+
+onAuthStateChanged(auth, user => {
+  if(user){
+    $('#loginScreen').style.display = 'none';
+    $('#app').classList.add('ready');
+    startListeners();
+    route();
+  }else{
+    $('#loginScreen').style.display = 'flex';
+    $('#app').classList.remove('ready');
+    stopListeners();
+  }
+});
+
+$('#btnLogout').addEventListener('click', async () => {
+  await signOut(auth);
+  toast('Logged out');
+});
+
+/* ============================================================
+   LIVE LISTENERS
+   ============================================================ */
+function stopListeners(){
+  listeners.forEach(u => u());
+  listeners = [];
+}
+function startListeners(){
+  stopListeners();
+  listeners.push(onValue(ref(db,'products'), s => {
+    const v = s.val() || {};
+    products = Object.entries(v).map(([id,p])=>({id,...p}));
+    renderStats(); renderProducts(); renderRecentOrders();
+  }));
+  listeners.push(onValue(ref(db,'orders'), s => {
+    const v = s.val() || {};
+    orders = [];
+    Object.values(v).forEach(userOrders => {
+      Object.values(userOrders || {}).forEach(o => orders.push(o));
+    });
+    orders.sort((a,b)=>(b.date||0)-(a.date||0));
+    renderStats(); renderOrders(); renderRecentOrders();
+  }));
+  listeners.push(onValue(ref(db,'users'), s => {
+    users = s.val() || {};
+    renderStats();
+  }));
+  listeners.push(onValue(ref(db,'messages'), s => {
+    messages = s.val() || {};
+    renderStats(); renderMessages();
+  }));
+  listeners.push(onValue(ref(db,'sliderImages'), s => {
+    slider = Object.entries(s.val() || {}).map(([id,v])=>({id,...v}));
+    renderSlider();
+  }));
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+const SECTIONS = ['dashboard','products','orders','slider','messages'];
+const TITLES = {
+  dashboard:['fa-gauge-high','Dashboard'],
+  products:['fa-box','Products'],
+  orders:['fa-receipt','Orders'],
+  slider:['fa-images','Slider'],
+  messages:['fa-envelope','Messages']
+};
+function route(){
+  let h = (location.hash||'#dashboard').replace('#','');
+  if(!SECTIONS.includes(h)) h = 'dashboard';
+  SECTIONS.forEach(s => $('#sec-'+s).classList.toggle('hidden', s !== h));
+  const [icon,label] = TITLES[h];
+  $('#pageTitle').innerHTML = `<i class="fa-solid ${icon}"></i> ${label}`;
+  $$('.side-link[data-side], .bn-item[data-side]').forEach(a => a.classList.toggle('active', a.dataset.side === h));
+  closeSidebar();
+}
+window.addEventListener('hashchange', route);
+
+/* ============================================================
+   SIDEBAR (mobile)
+   ============================================================ */
+$('#menuToggle').addEventListener('click', () => {
+  $('#sidebar').classList.add('open');
+  $('#overlay').classList.add('show');
+});
+$('#overlay').addEventListener('click', closeSidebar);
+function closeSidebar(){
+  $('#sidebar').classList.remove('open');
+  $('#overlay').classList.remove('show');
+}
+
+/* ============================================================
+   STATS
+   ============================================================ */
+function renderStats(){
+  $('#statProducts').textContent = products.length;
+  $('#statOrders').textContent = orders.length;
+  $('#statUsers').textContent = Object.keys(users).length;
+  $('#statMessages').textContent = Object.keys(messages).length;
+}
+
+/* ============================================================
+   PRODUCTS
+   ============================================================ */
+function renderProducts(){
+  const wrap = $('#productsWrap');
+  if(!products.length){
+    wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-box-open"></i><h3>No products</h3><p>Click "Add Product" to create your first product.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `<table><thead><tr>
+    <th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Description</th><th>Actions</th>
+  </tr></thead><tbody>${products.map(p => `
+    <tr>
+      <td>${p.imageUrl?`<img class="t-img" src="${esc(p.imageUrl)}" onerror="this.style.display='none'">`:'—'}</td>
+      <td class="t-name">${esc(p.name)}</td>
+      <td><span class="chip">${esc(p.category||'—')}</span></td>
+      <td>${money(p.price)}</td>
+      <td class="t-muted" style="max-width:220px">${esc(p.description||'—')}</td>
+      <td><div class="t-actions">
+        <button class="btn sm ghost" data-edit="${esc(p.id)}"><i class="fa-solid fa-pen"></i></button>
+        <button class="btn sm danger" data-del="${esc(p.id)}"><i class="fa-solid fa-trash"></i></button>
+      </div></td>
+    </tr>`).join('')}</tbody></table>`;
+  wrap.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openProductModal(b.dataset.edit)));
+  wrap.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteProduct(b.dataset.del)));
+}
+
+function openProductModal(id){
+  const modal = $('#productModal');
+  if(id){
+    const p = products.find(x => x.id === id);
+    if(!p) return;
+    $('#pmTitle').textContent = 'Edit Product';
+    $('#pmId').value = id;
+    $('#pmName').value = p.name || '';
+    $('#pmCategory').value = p.category || '';
+    $('#pmPrice').value = p.price || 0;
+    $('#pmDescription').value = p.description || '';
+    $('#pmImage').value = p.imageUrl || '';
+  }else{
+    $('#pmTitle').textContent = 'Add Product';
+    $('#productForm').reset();
+    $('#pmId').value = '';
+  }
+  modal.classList.add('open');
+}
+
+$('#btnAddProduct').addEventListener('click', () => openProductModal(null));
+
+$('#productForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = $('#pmId').value;
+  const data = {
+    name: $('#pmName').value.trim(),
+    category: $('#pmCategory').value.trim(),
+    price: Number($('#pmPrice').value),
+    description: $('#pmDescription').value.trim(),
+    imageUrl: $('#pmImage').value.trim()
+  };
+  try{
+    if(id) await update(ref(db, 'products/' + id), data);
+    else await set(push(ref(db, 'products')), data);
+    $('#productModal').classList.remove('open');
+    toast(id ? 'Product updated' : 'Product added', 'success', 'fa-circle-check');
+  }catch(err){ toast('Failed: ' + err.message, 'error'); }
+});
+
+async function deleteProduct(id){
+  if(!confirm('Delete this product?')) return;
+  try{
+    await remove(ref(db, 'products/' + id));
+    toast('Product deleted');
+  }catch(err){ toast('Failed: ' + err.message, 'error'); }
+}
+
+/* ============================================================
+   ORDERS
+   ============================================================ */
+function renderOrders(){
+  const wrap = $('#ordersWrap');
+  if(!orders.length){
+    wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-receipt"></i><h3>No orders</h3><p>Customer orders will appear here.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `<table><thead><tr>
+    <th>Order ID</th><th>Customer</th><th>Phone</th><th>Email</th><th>Address</th><th>Date</th><th>Total</th><th>Status</th><th>Actions</th>
+  </tr></thead><tbody>${orders.map(o => `
+    <tr>
+      <td class="t-muted">#${esc((o.orderId||'').slice(-8).toUpperCase())}</td>
+      <td class="t-name">${esc(o.username)}</td>
+      <td>${esc(o.phoneNumber||'—')}</td>
+      <td class="t-muted">${esc(o.userEmail||'—')}</td>
+      <td class="t-muted" style="max-width:200px">${esc(o.shippingAddress||'—')}</td>
+      <td class="t-muted">${fmtDate(o.date)}</td>
+      <td style="font-weight:600">${money(o.totalAmount)}</td>
+      <td>
+        <select class="status-select st-${esc(o.status)}" data-ostatus="${esc(o.orderId)}" data-uid="${esc(o.userId)}">
+          ${['Pending','Confirmed','Preparing','Shipped','Delivered','Cancelled'].map(s =>
+            `<option ${s===o.status?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td><button class="btn sm danger" data-odel="${esc(o.orderId)}" data-uid="${esc(o.userId)}"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>`).join('')}</tbody></table>`;
+
+  wrap.querySelectorAll('[data-ostatus]').forEach(sel => {
+    sel.addEventListener('change', async () => {
+      const uid = sel.dataset.uid, oid = sel.dataset.ostatus;
+      const newStatus = sel.value;
+      sel.className = 'status-select st-' + newStatus;
+      try{
+        await update(ref(db, `orders/${uid}/${oid}`), { status: newStatus });
+        toast('Status updated');
+      }catch(err){ toast('Failed: ' + err.message, 'error'); }
+    });
+  });
+  wrap.querySelectorAll('[data-odel]').forEach(b => {
+    b.addEventListener('click', async () => {
+      if(!confirm('Permanently delete this order?')) return;
+      try{
+        await remove(ref(db, `orders/${b.dataset.uid}/${b.dataset.odel}`));
+        toast('Order deleted');
+      }catch(err){ toast('Failed: ' + err.message, 'error'); }
+    });
+  });
+}
+
+function renderRecentOrders(){
+  const wrap = $('#recentOrdersWrap');
+  const recent = orders.slice(0, 5);
+  if(!recent.length){
+    wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-receipt"></i><h3>No orders yet</h3></div>`;
+    return;
+  }
+  wrap.innerHTML = `<table><thead><tr>
+    <th>Order ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th>
+  </tr></thead><tbody>${recent.map(o => `
+    <tr>
+      <td class="t-muted">#${esc((o.orderId||'').slice(-8).toUpperCase())}</td>
+      <td class="t-name">${esc(o.username)}</td>
+      <td class="t-muted">${fmtDate(o.date)}</td>
+      <td>${money(o.totalAmount)}</td>
+      <td><span class="chip st-${esc(o.status)}">${esc(o.status)}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+/* ============================================================
+   SLIDER
+   ============================================================ */
+function renderSlider(){
+  const wrap = $('#sliderWrap');
+  if(!slider.length){
+    wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-images"></i><h3>No slider images</h3><p>Add images to display on the storefront hero.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `<table><thead><tr><th>Preview</th><th>Image URL</th><th>Actions</th></tr></thead><tbody>
+    ${slider.map(s => `
+      <tr>
+        <td><img class="t-img" src="${esc(s.downloadURL)}" onerror="this.style.opacity='.2'"></td>
+        <td class="t-muted" style="max-width:320px;word-break:break-all">${esc(s.downloadURL)}</td>
+        <td><button class="btn sm danger" data-sdel="${esc(s.id)}"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>`).join('')}
+  </tbody></table>`;
+  wrap.querySelectorAll('[data-sdel]').forEach(b => {
+    b.addEventListener('click', async () => {
+      if(!confirm('Delete this slider image?')) return;
+      try{
+        await remove(ref(db, 'sliderImages/' + b.dataset.sdel));
+        toast('Slider image deleted');
+      }catch(err){ toast('Failed: ' + err.message, 'error'); }
+    });
+  });
+}
+
+$('#btnAddSlider').addEventListener('click', () => {
+  $('#sliderForm').reset();
+  $('#sliderModal').classList.add('open');
+});
+
+$('#sliderForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const url = $('#smUrl').value.trim();
+  if(!url) return;
+  try{
+    const r = push(ref(db, 'sliderImages'));
+    await set(r, { downloadURL: url });
+    $('#sliderModal').classList.remove('open');
+    toast('Slider image added', 'success', 'fa-circle-check');
+  }catch(err){ toast('Failed: ' + err.message, 'error'); }
+});
+
+/* ============================================================
+   MESSAGES
+   ============================================================ */
+function renderMessages(){
+  const wrap = $('#messagesWrap');
+  const list = Object.values(messages).sort((a,b)=>(b.date||0)-(a.date||0));
+  if(!list.length){
+    wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-inbox"></i><h3>No messages</h3><p>Customer messages will appear here.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `<table><thead><tr>
+    <th>Date</th><th>Sender Name</th><th>Email</th><th>Message</th>
+  </tr></thead><tbody>${list.map(m => `
+    <tr>
+      <td class="t-muted">${fmtDate(m.date)}</td>
+      <td class="t-name">${esc(m.name)}</td>
+      <td class="t-muted">${esc(m.email)}</td>
+      <td style="max-width:340px">${esc(m.message)}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+/* ============================================================
+   MODAL CLOSE
+   ============================================================ */
+$$('[data-close]').forEach(b => b.addEventListener('click', () => {
+  $('#' + b.dataset.close).classList.remove('open');
+}));
+$$('.modal').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+/* boot */
+route();
+</script>
+</body>
+</html>
